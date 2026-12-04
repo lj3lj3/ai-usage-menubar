@@ -192,6 +192,18 @@ struct SettingsView: View {
                     .frame(width: 180, alignment: .leading)
                 }
 
+                GridRow {
+                    Text("Countdown")
+                        .foregroundStyle(.secondary)
+
+                    Toggle(
+                        "Show reset countdown in menu bar",
+                        isOn: $preferences.showsResetCountdownInMenuBar
+                    )
+                    .toggleStyle(.switch)
+                    .controlSize(.small)
+                }
+
                 GridRow(alignment: .top) {
                     Text("Startup")
                         .foregroundStyle(.secondary)

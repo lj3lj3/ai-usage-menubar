@@ -9,6 +9,8 @@ struct MenuBarReading: Equatable, Sendable {
     let isStale: Bool
     /// The session runs out before its reset at its current pace.
     let isAtRisk: Bool
+    /// 该读数所属短周期窗口的重置时间，来自 provider 快照；周/月窗口为 nil。
+    let resetsAt: Date?
 
     init(
         provider: ProviderID,
@@ -16,7 +18,8 @@ struct MenuBarReading: Equatable, Sendable {
         value: MenuBarReadingValue,
         displayMode: UsageDisplayMode,
         isStale: Bool,
-        isAtRisk: Bool = false
+        isAtRisk: Bool = false,
+        resetsAt: Date? = nil
     ) {
         self.provider = provider
         self.metric = metric
@@ -24,6 +27,7 @@ struct MenuBarReading: Equatable, Sendable {
         self.displayMode = displayMode
         self.isStale = isStale
         self.isAtRisk = isAtRisk
+        self.resetsAt = resetsAt
     }
 }
 
@@ -248,7 +252,8 @@ final class UsageStore {
                 value: value,
                 displayMode: displayMode,
                 isStale: state.isStale,
-                isAtRisk: state.snapshot?.isAtRisk(item.metric, now: now) ?? false
+                isAtRisk: state.snapshot?.isAtRisk(item.metric, now: now) ?? false,
+                resetsAt: state.snapshot?.resetsAt(for: item.metric)
             )
         }
     }

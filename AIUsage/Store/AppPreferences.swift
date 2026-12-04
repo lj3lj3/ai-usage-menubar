@@ -72,6 +72,16 @@ final class AppPreferences {
         }
     }
 
+    /// 是否在状态栏显示所选短周期额度窗口的重置倒计时。
+    var showsResetCountdownInMenuBar: Bool {
+        didSet {
+            defaults.set(
+                showsResetCountdownInMenuBar,
+                forKey: Key.showsResetCountdownInMenuBar
+            )
+        }
+    }
+
     @ObservationIgnored
     private let defaults: UserDefaults
     @ObservationIgnored
@@ -211,6 +221,9 @@ final class AppPreferences {
             forKey: Key.refreshInterval,
             in: defaults
         ) ?? .fiveMinutes
+        showsResetCountdownInMenuBar = defaults.bool(
+            forKey: Key.showsResetCountdownInMenuBar
+        )
 
         if hasLegacyInstallation &&
             defaults.object(forKey: Key.hasCompletedInitialSetup) == nil {
@@ -552,5 +565,7 @@ final class AppPreferences {
         static let menuBarWindow = "menuBarWindow"
         static let usageDisplayMode = "usageDisplayMode"
         static let refreshInterval = "refreshInterval"
+        static let showsResetCountdownInMenuBar =
+            "showsResetCountdownInMenuBar"
     }
 }

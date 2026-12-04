@@ -373,4 +373,146 @@ final class MenuBarPresentationTests: XCTestCase {
 
         XCTAssertLessThan(image.size.width, legacyWidth - 15)
     }
+
+    func testCompactCountdownKeepsOnlyTheLargestUnit() {
+        let now = Date(timeIntervalSince1970: 1_000_000)
+        XCTAssertEqual(
+            CompactCountdown.largestUnit(
+                until: Date(timeIntervalSince1970: 1_001_830),
+                from: now
+            ),
+            "30m"
+        )
+        XCTAssertEqual(
+            CompactCountdown.largestUnit(
+                until: Date(timeIntervalSince1970: 1_004_830),
+                from: now
+            ),
+            "1h"
+        )
+        XCTAssertEqual(
+            CompactCountdown.largestUnit(
+                until: Date(timeIntervalSince1970: 1_090_030),
+                from: now
+            ),
+            "1d"
+        )
+        XCTAssertNil(CompactCountdown.largestUnit(until: now, from: now))
+    }
+
+    @MainActor
+    func testCountdownChipAddsWidthAndStaleWins() {
+        let now = Date(timeIntervalSince1970: 1_000_000)
+        let resetsAt = Date(timeIntervalSince1970: 1_003_600)
+        func width(stale: Bool, showsCountdown: Bool) -> CGFloat {
+            let group = MenuBarProviderReadings(
+                provider: .claude,
+                selectedMetrics: [.session],
+                readings: [MenuBarReading(
+                    provider: .claude,
+                    metric: .session,
+                    value: .percentage(40),
+                    displayMode: .remaining,
+                    isStale: stale,
+                    resetsAt: resetsAt
+                )]
+            )
+            return MenuBarStatusImageRenderer.image(
+                for: [group],
+                font: NSFont.menuBarFont(ofSize: 0),
+                showsCountdown: showsCountdown,
+                now: now
+            ).size.width
+        }
+
+        XCTAssertGreaterThan(
+            width(stale: false, showsCountdown: true),
+            width(stale: false, showsCountdown: false)
+        )
+        XCTAssertEqual(
+            width(stale: true, showsCountdown: true),
+            width(stale: true, showsCountdown: false)
+        )
+    }
+
+    func testAllConfiguredPeriodsExposeResetTime() {
+        let now = Date(timeIntervalSince1970: 1_000_000)
+        let sessionReset = Date(timeIntervalSince1970: 1_003_600)
+        let weeklyReset = Date(timeIntervalSince1970: 1_000_000 + 3 * 86_400)
+        let snapshot = ProviderSnapshot(
+            provider: .claude,
+            planName: nil,
+            windows: [
+                QuotaWindow(
+                    kind: .session,
+                    usedPercent: 40,
+                    resetsAt: sessionReset
+                ),
+                QuotaWindow(
+                    kind: .weekly,
+                    usedPercent: 20,
+                    resetsAt: weeklyReset
+                )
+            ],
+            fetchedAt: now
+        )
+
+        XCTAssertEqual(snapshot.resetsAt(for: .session), sessionReset)
+        XCTAssertEqual(snapshot.resetsAt(for: .weekly), weeklyReset)
+        XCTAssertNil(snapshot.resetsAt(for: .resets))
+    }
+
+    @MainActor
+    func testEachSelectedPeriodAndProviderGetsItsOwnCountdown() {
+        let now = Date(timeIntervalSince1970: 1_000_000)
+        let sessionReset = Date(timeIntervalSince1970: 1_003_600)
+        let weeklyReset = Date(timeIntervalSince1970: 1_000_000 + 3 * 86_400)
+        func width(secondProviderHasReset: Bool) -> CGFloat {
+            let claude = MenuBarProviderReadings(
+                provider: .claude,
+                selectedMetrics: [.session, .weekly],
+                readings: [
+                    MenuBarReading(
+                        provider: .claude,
+                        metric: .session,
+                        value: .percentage(62),
+                        displayMode: .remaining,
+                        isStale: false,
+                        resetsAt: sessionReset
+                    ),
+                    MenuBarReading(
+                        provider: .claude,
+                        metric: .weekly,
+                        value: .percentage(36),
+                        displayMode: .remaining,
+                        isStale: false,
+                        resetsAt: weeklyReset
+                    )
+                ]
+            )
+            let codex = MenuBarProviderReadings(
+                provider: .codex,
+                selectedMetrics: [.session],
+                readings: [MenuBarReading(
+                    provider: .codex,
+                    metric: .session,
+                    value: .percentage(40),
+                    displayMode: .remaining,
+                    isStale: false,
+                    resetsAt: secondProviderHasReset ? sessionReset : nil
+                )]
+            )
+            return MenuBarStatusImageRenderer.image(
+                for: [claude, codex],
+                font: NSFont.menuBarFont(ofSize: 0),
+                showsCountdown: true,
+                now: now
+            ).size.width
+        }
+
+        XCTAssertGreaterThan(
+            width(secondProviderHasReset: true),
+            width(secondProviderHasReset: false)
+        )
+    }
 }

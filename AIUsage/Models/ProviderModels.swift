@@ -527,6 +527,12 @@ struct ProviderSnapshot: Equatable, Sendable {
         return windows.first { $0.kind == quotaKind }
     }
 
+    /// 返回该指标对应额度窗口的重置时间；session、weekly 等所有可配置
+    /// 时间段一视同仁，窗口不存在或没给重置时间时才返回 nil。
+    func resetsAt(for metric: MenuBarMetricID) -> Date? {
+        window(for: metric)?.resetsAt
+    }
+
     /// The metric's session runs out before its reset at its current pace,
     /// and that reset is still ahead of `now`.
     func isAtRisk(_ metric: MenuBarMetricID, now: Date) -> Bool {

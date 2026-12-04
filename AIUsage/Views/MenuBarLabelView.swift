@@ -41,11 +41,30 @@ struct MenuBarPresentation: Equatable, Sendable {
                 ? "\(provider) \(detail), stale"
                 : "\(provider) \(detail)"
         }
-        accessibilityLabel = reading.isAtRisk
+        let baseLabel = reading.isAtRisk
             ? "\(label), runs out before reset at this pace"
             : label
+        accessibilityLabel = Self.appendingResetCountdown(
+            baseLabel,
+            reading: reading
+        )
         showsRiskIndicator = reading.isAtRisk
         showsStaleIndicator = reading.isStale
+    }
+
+    /// 在读数说明后追加重置倒计时，仅在该窗口支持紧凑展示时生效。
+    private static func appendingResetCountdown(
+        _ label: String,
+        reading: MenuBarReading
+    ) -> String {
+        guard let resetsAt = reading.resetsAt,
+              let countdown = CompactCountdown.largestUnit(
+                  until: resetsAt,
+                  from: Date()
+              ) else {
+            return label
+        }
+        return "\(label), resets in \(countdown)"
     }
 
     private static func currency(_ amount: Double, code: String) -> String {
@@ -96,6 +115,8 @@ struct MenuBarMetricPresentation: Equatable, Sendable {
     let valueText: String
     let showsStaleIndicator: Bool
     var showsRiskIndicator = false
+    /// 该指标所属短周期窗口的重置时间，来自 provider 快照；nil 表示不展示倒计时。
+    var resetsAt: Date? = nil
 }
 
 struct MenuBarProviderPresentation: Equatable, Sendable {
@@ -135,7 +156,8 @@ struct MenuBarProviderPresentation: Equatable, Sendable {
                 valueText: valueText,
                 showsStaleIndicator:
                     presentation.showsStaleIndicator,
-                showsRiskIndicator: presentation.showsRiskIndicator
+                showsRiskIndicator: presentation.showsRiskIndicator,
+                resetsAt: reading.resetsAt
             )
         }
         sharedSuffix = sharesPercentageSuffix ? "%" : nil

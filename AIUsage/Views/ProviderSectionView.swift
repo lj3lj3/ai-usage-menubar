@@ -229,6 +229,19 @@ enum CompactCountdown {
         }
         return "\(minutes)m"
     }
+
+    /// 状态栏用：只保留最大单位的一位并向下取整，如 `1h`、`30m`、`1d`。
+    static func largestUnit(until date: Date, from now: Date) -> String? {
+        let remaining = Int(date.timeIntervalSince(now))
+        guard remaining > 0 else { return nil }
+
+        let days = remaining / 86_400
+        let hours = (remaining % 86_400) / 3_600
+        let minutes = max(1, (remaining % 3_600) / 60)
+        if days > 0 { return "\(days)d" }
+        if hours > 0 { return "\(hours)h" }
+        return "\(minutes)m"
+    }
 }
 
 /// The tile's reset line, with when a session runs out at its current pace

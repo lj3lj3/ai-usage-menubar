@@ -36,7 +36,8 @@ enum MenuBarStatusImageRenderer {
     private static let staleSpacing: CGFloat = 1
     private static let suffixSpacing: CGFloat = 1
     private static let microLabelRaise: CGFloat = 2
-    private static let providerSpacing: CGFloat = 9
+    private static let providerSpacing: CGFloat = 10
+    private static let countdownSpacing: CGFloat = 1
 
     private struct TextRun {
         let text: String
@@ -50,12 +51,20 @@ enum MenuBarStatusImageRenderer {
         let value: TextRun
         let staleIndicator: TextRun?
         let riskIndicator: NSImage?
+        let countdown: CountdownRun?
+        let width: CGFloat
+    }
+
+    private struct CountdownRun {
+        let text: TextRun
         let width: CGFloat
     }
 
     static func image(
         for groups: [MenuBarProviderReadings],
-        font: NSFont
+        font: NSFont,
+        showsCountdown: Bool = false,
+        now: Date = Date()
     ) -> NSImage {
         let microFont = NSFont.systemFont(
             ofSize: max(8, floor(font.pointSize * 0.62)),
@@ -76,11 +85,19 @@ enum MenuBarStatusImageRenderer {
                 let riskIndicator = metric.showsRiskIndicator && staleIndicator == nil
                     ? riskImage(font: microFont)
                     : nil
+                // 每个选中指标各自带一个紧凑倒计时，归属由紧邻的数值与标签确定。
+                let countdown = countdownRun(
+                    for: metric,
+                    showsCountdown: showsCountdown,
+                    now: now,
+                    microFont: microFont
+                )
                 return MetricRun(
                     label: label,
                     value: value,
                     staleIndicator: staleIndicator,
                     riskIndicator: riskIndicator,
+                    countdown: countdown,
                     width:
                         (label?.width ?? 0) +
                         (label == nil ? 0 : labelValueSpacing) +
@@ -88,7 +105,9 @@ enum MenuBarStatusImageRenderer {
                         (staleIndicator == nil ? 0 : staleSpacing) +
                         (staleIndicator?.width ?? 0) +
                         (riskIndicator == nil ? 0 : staleSpacing) +
-                        ceil(riskIndicator?.size.width ?? 0)
+                        ceil(riskIndicator?.size.width ?? 0) +
+                        (countdown == nil ? 0 : countdownSpacing) +
+                        (countdown?.width ?? 0)
                 )
             }
             let separatorsWidth =
@@ -237,6 +256,20 @@ enum MenuBarStatusImageRenderer {
                         )
                         x += ceil(riskIndicator.size.width)
                     }
+
+                    if let countdown = metric.countdown {
+                        x += countdownSpacing
+                        (countdown.text.text as NSString).draw(
+                            at: NSPoint(
+                                x: x,
+                                y: destination.midY -
+                                    countdown.text.size.height / 2 +
+                                    microLabelRaise
+                            ),
+                            withAttributes: microAttributes
+                        )
+                        x += countdown.width
+                    }
                 }
 
                 if index < entries.count - 1 {
@@ -257,6 +290,26 @@ enum MenuBarStatusImageRenderer {
                 .font: font
             ])
         )
+    }
+
+    /// 每个选中指标按自己的重置时间生成一个紧凑倒计时；数据过期时不展示。
+    private static func countdownRun(
+        for metric: MenuBarMetricPresentation,
+        showsCountdown: Bool,
+        now: Date,
+        microFont: NSFont
+    ) -> CountdownRun? {
+        guard showsCountdown,
+              !metric.showsStaleIndicator,
+              let resetsAt = metric.resetsAt,
+              let text = CompactCountdown.largestUnit(
+                  until: resetsAt,
+                  from: now
+              ) else {
+            return nil
+        }
+        let run = textRun(text, font: microFont)
+        return CountdownRun(text: run, width: run.width)
     }
 
     /// The same hourglass the panel shows on a session that runs out before
@@ -484,7 +537,8 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
                     displayMode: preferences.usageDisplayMode
                 ),
                 trackedProviders: preferences.trackedProviderIDs,
-                refreshInterval: preferences.refreshInterval
+                refreshInterval: preferences.refreshInterval,
+                showsCountdown: preferences.showsResetCountdownInMenuBar
             )
         } onChange: { [weak self] in
             Task { @MainActor in
@@ -494,10 +548,16 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
 
         store.setTrackedProviders(state.trackedProviders)
         store.setRefreshInterval(state.refreshInterval)
-        updateStatusItem(with: state.groups)
+        updateStatusItem(
+            with: state.groups,
+            showsCountdown: state.showsCountdown
+        )
     }
 
-    private func updateStatusItem(with groups: [MenuBarProviderReadings]) {
+    private func updateStatusItem(
+        with groups: [MenuBarProviderReadings],
+        showsCountdown: Bool
+    ) {
         guard let button = statusItem?.button else { return }
 
         let collectionPresentation = MenuBarReadingsPresentation(
@@ -518,7 +578,9 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
         button.title = ""
         button.image = MenuBarStatusImageRenderer.image(
             for: groups,
-            font: button.font ?? NSFont.menuBarFont(ofSize: 0)
+            font: button.font ?? NSFont.menuBarFont(ofSize: 0),
+            showsCountdown: showsCountdown,
+            now: Date()
         )
     }
 
