@@ -6,6 +6,59 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <channel>
         <title>AI Usage</title>
         <item>
+            <title>0.7.0</title>
+            <pubDate>Sun, 20 Dec 2026 00:02:31 +0300</pubDate>
+            <link>https://github.com/burakgon/ai-usage-menubar</link>
+            <sparkle:version>21</sparkle:version>
+            <sparkle:shortVersionString>0.7.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[# AI Usage 0.7.0
+
+This release warns you before banked usage-limit resets expire and notifies you
+when your quotas renew.
+
+- Highlight expiring banked resets in red. When a provider's next banked reset
+  enters your chosen warning window, its Resets row lights up with a red alert
+  band and warning icon so unused resets don't slip by on their last day.
+- Notify before resets expire. AI Usage sends a macOS notification once per
+  expiring reset, with a configurable lead time in Settings (`1`, `2`, `3`,
+  `5`, or `7` days before, defaulting to `1 day before`).
+- Notify when quotas renew, with separate toggles for **Weekly quota renewed**
+  (on by default) and **Session (hourly) quota renewed** (off by default).
+  Notifications fire only after a quota window that had prior usage actually
+  resets, avoiding noise on launch or idle windows.
+]]></description>
+            <enclosure url="https://github.com/burakgon/ai-usage-menubar/releases/download/v0.7.0/AI-Usage.dmg" length="4877668" type="application/octet-stream" sparkle:edSignature="cdGMSH52G3khujYPbWJTXwZi9PnbiwbRSTwIYaUm8uL3LYcXcmswVdqunZ4AEYG91vmTrSXnOnTQ1X0cFrJmBw=="/>
+        </item>
+        <item>
+            <title>0.6.2</title>
+            <pubDate>Sat, 19 Dec 2026 22:57:41 +0300</pubDate>
+            <link>https://github.com/burakgon/ai-usage-menubar</link>
+            <sparkle:version>20</sparkle:version>
+            <sparkle:shortVersionString>0.6.2</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[# AI Usage 0.6.2
+
+This release reads Antigravity limits from a signed-in `agy` CLI when the
+Keychain login isn't available, and makes the expired Claude login note clear
+for people who use Claude Code in the desktop app.
+
+- Fall back to `agy usage --json` for Antigravity when Cloud Code and loopback
+  aren't available and `agy` 1.5.22 or later is installed. CLI-only sign-ins
+  without the legacy Keychain entry and closed Starter accounts now show their
+  live limits instead of reporting "Not logged in", while Cloud Code setups
+  keep their plan badge and fast refresh. Settings also detects
+  `~/.local/bin/agy`.
+- Clarify the expired Claude login note: Claude Code sessions in the Claude
+  desktop app don't renew the CLI login that AI Usage reads, so the card now
+  points to running `claude` in Terminal while keeping its last reading.
+
+Thanks to bing-ops, wergbu, and baptiste-faure1811 for their contributions and
+reports.
+]]></description>
+            <enclosure url="https://github.com/burakgon/ai-usage-menubar/releases/download/v0.6.2/AI-Usage.dmg" length="4702317" type="application/octet-stream" sparkle:edSignature="XA24LNzya2kyG9W3jUqKYDr6kTG6U8y4gZEtjZZLAoGUM53smyjlXXaBEXVpD1wxYNjzcnP2S6tBu6SoJ7fLDg=="/>
+        </item>
+        <item>
             <title>0.6.1</title>
             <pubDate>Fri, 11 Dec 2026 11:30:53 +0300</pubDate>
             <link>https://github.com/burakgon/ai-usage-menubar</link>
@@ -113,56 +166,9 @@ their reports and contributions.
 ]]></description>
             <enclosure url="https://github.com/burakgon/ai-usage-menubar/releases/download/v0.5.0/AI-Usage.dmg" length="4424106" type="application/octet-stream" sparkle:edSignature="kr+wamB5VdCGsu9a92vPPDM9lknYFsg42xNcdDULpNcYZUSfYsDN3/3OdbPFPI+P9Ce0zs55J+X1tH6vXGHACg=="/>
         </item>
-        <item>
-            <title>0.4.0</title>
-            <pubDate>Sat, 07 Nov 2026 13:04:36 +0300</pubDate>
-            <link>https://github.com/burakgon/ai-usage-menubar</link>
-            <sparkle:version>16</sparkle:version>
-            <sparkle:shortVersionString>0.4.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-            <description sparkle:format="markdown"><![CDATA[# AI Usage 0.4.0
-
-This release adds Kiro and lets you put your providers in your own order.
-
-- Add Kiro's monthly credits, free-trial credits, and overage spend, using the
-  sign-in Kiro or `kiro-cli` already has, or `KIRO_API_KEY`.
-- Drag the handle beside each provider in Settings to reorder them. The usage
-  panel and the menu bar follow the same order. With VoiceOver, use the Move Up
-  and Move Down actions.
-
-Thanks to whale9820 and abdullayevilkin for these contributions.
-]]></description>
-            <enclosure url="https://github.com/burakgon/ai-usage-menubar/releases/download/v0.4.0/AI-Usage.dmg" length="4381021" type="application/octet-stream" sparkle:edSignature="cciR17pp5OIljTb6qXxbjITmsnKp8PoocO5mZIzGDsvuGh/0MFzcn3Ld4Y3kIagXC/71UlflZMdY0lY9DbNJDg=="/>
-        </item>
-        <item>
-            <title>0.3.2</title>
-            <pubDate>Fri, 06 Nov 2026 15:18:10 +0300</pubDate>
-            <link>https://github.com/burakgon/ai-usage-menubar</link>
-            <sparkle:version>15</sparkle:version>
-            <sparkle:shortVersionString>0.3.2</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-            <description sparkle:format="markdown"><![CDATA[# AI Usage 0.3.2
-
-This release keeps your other sign-ins intact when AI Usage renews a login.
-
-- Keep Claude Code's MCP server logins when AI Usage renews your Claude login.
-  Earlier versions dropped them, so Claude Code asked you to sign in to each
-  MCP server again.
-- Keep the rest of Grok's sign-in file when AI Usage renews its token, and
-  leave a login Grok renewed in the meantime untouched. Grok's rate limits now
-  show as rate limits.
-- Stop reporting an expired Antigravity session when Google only declines to
-  share the plan. AI Usage now asks both Google hosts before treating a token
-  as refused.
-- Keep the Update button's label readable on its blue glass.
-
-Thanks to straki and whale9820 for these fixes.
-]]></description>
-            <enclosure url="https://github.com/burakgon/ai-usage-menubar/releases/download/v0.3.2/AI-Usage.dmg" length="4240386" type="application/octet-stream" sparkle:edSignature="fcbEvD7VqFlPG5qYeD4ZxguEp0GA2P0x14ShVQiXeDMk3CQeOt690r47NsY6qwTEahZmf0fkeruGmjqaiHD3Cg=="/>
-        </item>
     </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: VGKKbAHupfB8JyXuSmgCsWdaUVsEP4ZfHW68Tx8ISjCJREH0/15Fre6L3dF3XSFt9KrUAYPr75k3/lheHK/yBg==
-length: 9861
+edSignature: vNu/+zEdvqJbSZ0Obe0HG8wf2DViv+EtBNMZxA45345M/zuIuoZJ1l+lGmZTckFUJw4gvWpvk5aOQ8IHpuQbDw==
+length: 10434
 -->

@@ -90,6 +90,55 @@ final class AppPreferences {
         }
     }
 
+    /// Sends a notification when a banked usage-limit reset enters the chosen
+    /// lead-time window before expiring.
+    var isExpiringResetNotificationEnabled: Bool {
+        didSet {
+            defaults.set(
+                isExpiringResetNotificationEnabled,
+                forKey: Key.expiringResetNotification
+            )
+        }
+    }
+
+    /// How many days before a banked reset expires AI Usage warns in the panel
+    /// and notifies the user.
+    var resetWarningLeadTime: ResetWarningLeadTime {
+        didSet {
+            defaults.set(
+                resetWarningLeadTime.rawValue,
+                forKey: Key.resetWarningLeadTime
+            )
+        }
+    }
+
+    /// Sends a notification when a weekly quota window resets after prior use.
+    var isWeeklyQuotaRenewalNotificationEnabled: Bool {
+        didSet {
+            defaults.set(
+                isWeeklyQuotaRenewalNotificationEnabled,
+                forKey: Key.weeklyQuotaRenewalNotification
+            )
+        }
+    }
+
+    /// Sends a notification when a short (hourly/session) quota window resets
+    /// after prior use. Off by default to avoid frequent notifications.
+    var isSessionQuotaRenewalNotificationEnabled: Bool {
+        didSet {
+            defaults.set(
+                isSessionQuotaRenewalNotificationEnabled,
+                forKey: Key.sessionQuotaRenewalNotification
+            )
+        }
+    }
+
+    var hasAnyNotificationEnabled: Bool {
+        isExpiringResetNotificationEnabled ||
+            isWeeklyQuotaRenewalNotificationEnabled ||
+            isSessionQuotaRenewalNotificationEnabled
+    }
+
     @ObservationIgnored
     private let defaults: UserDefaults
     @ObservationIgnored
@@ -233,6 +282,15 @@ final class AppPreferences {
             forKey: Key.showsResetCountdownInMenuBar
         )
         isUsageSharingEnabled = defaults.bool(forKey: Key.usageSharing)
+        isExpiringResetNotificationEnabled =
+            defaults.object(forKey: Key.expiringResetNotification) as? Bool ?? true
+        resetWarningLeadTime =
+            (defaults.object(forKey: Key.resetWarningLeadTime) as? Int)
+                .flatMap(ResetWarningLeadTime.init(rawValue:)) ?? .defaultSelection
+        isWeeklyQuotaRenewalNotificationEnabled =
+            defaults.object(forKey: Key.weeklyQuotaRenewalNotification) as? Bool ?? true
+        isSessionQuotaRenewalNotificationEnabled =
+            defaults.bool(forKey: Key.sessionQuotaRenewalNotification)
 
         if hasLegacyInstallation &&
             defaults.object(forKey: Key.hasCompletedInitialSetup) == nil {
@@ -587,5 +645,9 @@ final class AppPreferences {
         static let showsResetCountdownInMenuBar =
             "showsResetCountdownInMenuBar"
         static let usageSharing = "usageSharing.v1"
+        static let expiringResetNotification = "expiringResetNotification.v1"
+        static let resetWarningLeadTime = "resetWarningLeadTime.v1"
+        static let weeklyQuotaRenewalNotification = "weeklyQuotaRenewalNotification.v1"
+        static let sessionQuotaRenewalNotification = "sessionQuotaRenewalNotification.v1"
     }
 }

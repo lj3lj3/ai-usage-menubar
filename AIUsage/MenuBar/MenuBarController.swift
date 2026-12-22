@@ -354,6 +354,7 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
     private let launchAtLogin: LaunchAtLoginController
     private let updateController: UpdateController
     private let sharing: UsageSharingController?
+    private let notifications: UsageNotificationController?
     private let statusBar: NSStatusBar
     private let application: any ApplicationActivating
 
@@ -369,6 +370,7 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
         launchAtLogin: LaunchAtLoginController,
         updateController: UpdateController,
         sharing: UsageSharingController? = nil,
+        notifications: UsageNotificationController? = nil,
         statusBar: NSStatusBar = .system,
         application: any ApplicationActivating = NSApplication.shared
     ) {
@@ -377,6 +379,7 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
         self.launchAtLogin = launchAtLogin
         self.updateController = updateController
         self.sharing = sharing
+        self.notifications = notifications
         self.statusBar = statusBar
         self.application = application
         super.init()
@@ -491,6 +494,7 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
                     launchAtLogin: launchAtLogin,
                     updateController: updateController,
                     sharing: sharing,
+                    notifications: notifications,
                     showDashboard: { [weak self] in
                         self?.showDashboard()
                     }
@@ -645,6 +649,7 @@ private struct DashboardRootView: View {
             checkForUpdates: updateController.checkForUpdates,
             openSettings: openSettings,
             providerOrder: preferences.providerOrder,
+            resetWarningLeadTime: preferences.resetWarningLeadTime,
             maxHeight: maxHeight
         )
     }
@@ -656,6 +661,7 @@ private struct SettingsRootView: View {
     @Bindable var launchAtLogin: LaunchAtLoginController
     @Bindable var updateController: UpdateController
     let sharing: UsageSharingController?
+    let notifications: UsageNotificationController?
     let showDashboard: @MainActor () -> Void
 
     var body: some View {
@@ -665,6 +671,7 @@ private struct SettingsRootView: View {
             launchAtLogin: launchAtLogin,
             updateController: updateController,
             sharing: sharing,
+            notifications: notifications,
             showDashboard: showDashboard
         )
     }
